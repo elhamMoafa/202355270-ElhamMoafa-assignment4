@@ -1,72 +1,107 @@
-# Technical Documentation - Portfolio Assignment 4
+# Technical Documentation
 
-**Student:** Elham Moafa  
-**Student ID:** 202355270  
-**Updated:** 2026-11-28
+## 1. Project Overview
 
-## Website and Repository
+The Assignment 4 portfolio is a static, client-side website built with HTML, CSS, and vanilla JavaScript. It presents the owner's profile, projects, skills, and contact form, and adds interactive project controls, public GitHub repository data, visitor preferences, and a visit timer.
 
-- [Live website](https://elhammoafa.github.io/202355270-ElhamMoafa-assignment4/)
-- [Public repository](https://github.com/elhamMoafa/202355270-ElhamMoafa-assignment4)
+The published portfolio is available at [the Assignment 4 website](https://elhammoafa.github.io/202355270-ElhamMoafa-assignment4/).
 
-The website builds on the portfolio from the earlier assignments. It is a static front-end application deployed with GitHub Pages. It does not require a backend, npm installation, build process, or API key.
+## 2. File Structure
 
-## Structure
+```text
+index.html                  Page content and semantic structure
+css/styles.css              Theme, layout, responsive styles, and motion
+js/script.js                Interactive features and browser-side behavior
+assets/images/              Profile image and other visual assets
+docs/ai-usage-report.md     AI usage log and declaration
+docs/technical-documentation.md
+presentation/slides.pdf     Presentation slides
+presentation/demo-video.mp4 Recorded demonstration
+README.md                   Setup and user guide
+.gitignore                  Git exclusions
+```
 
-- `index.html` contains the page sections, navigation, project cards, form fields, and status messages.
-- `css/styles.css` defines colors, responsive layouts, themes, keyboard focus styles, and reduced-motion rules.
-- `js/script.js` manages project controls, GitHub requests, visitor preferences, the timer, and contact validation.
-- `assets/images/elham-profile.png` contains the profile illustration.
-- `docs/ai-usage-report.md` records AI assistance and the usage declaration.
-- `presentation/slides.pdf` contains the presentation slides. The recorded presentation is added as `presentation/demo-video.mp4` when ready.
+The page loads `css/styles.css` and `js/script.js` from `index.html`; the script uses the `defer` attribute so it runs after the HTML has been parsed. The project does not require a package manager, build step, backend, or API key.
 
-## Project Discovery
+## 3. Main Page Sections
 
-The project cards are already present in the HTML. Each card has a category, searchable text, and an ISO date. JavaScript reads this information when the feature starts. `updateProjects()` combines the selected category and search query, sorts cards by date or title, and updates their visibility and the result count. If there are no results, an empty state appears. The reset button restores all categories, an empty search, and newest-first sorting.
+The HTML document uses semantic landmarks and sections for the header and navigation, introduction, About, Projects, GitHub repositories, Skills, visitor preferences, Contact, and footer. Navigation links point to section IDs on the same page. Project cards and form controls are present in the HTML; JavaScript updates their state and content in response to user input.
 
-## GitHub API Integration
+## 4. JavaScript Modules and Behavior
 
-The visitor enters a GitHub username. After validating the format, the page requests up to six recent public repositories from:
+The script is organized into small initialization functions and starts them after their definitions: `initAppearance()`, `initProjects()`, `initGitHub()`, `initVisitor()`, `initContact()`, and `initReveal()`.
+
+### Appearance and navigation
+
+`initAppearance()` applies the saved color theme, updates the theme button label and icon, and controls the mobile navigation. The menu button updates `aria-expanded` and its accessible label. Selecting a mobile navigation link closes the menu and moves keyboard focus to the destination section. Pressing Escape while the menu is open closes it and returns focus to the menu button. The greeting changes according to the visitor's local time.
+
+### Project discovery
+
+Project cards include category and date data in HTML attributes. `initProjects()` stores each card's category, title, date, and searchable text. Category filters, text search, and sorting work together. Sorting supports newest first, oldest first, and title order; filtering and searching hide cards that do not match. The results message reports the visible count, and an empty state appears when nothing matches. The reset button restores the All Projects filter, clears the search, selects newest first, and returns focus to the search field.
+
+### GitHub repositories
+
+The visitor enters a username in the GitHub section. The code validates the username format and requests up to six public repositories, ordered by recently updated, from:
 
 ```text
 https://api.github.com/users/{username}/repos?sort=updated&per_page=6&type=owner
 ```
 
-`{username}` is replaced with the visitor's input. Repository cards show the name, description or fallback text, language, and update date. Repository names link to GitHub and open in a separate tab with `noopener noreferrer`.
+The interface shows a loading message and then repository cards with a repository link, description, language, and last-updated date. Repository content is added with DOM elements and `textContent`. External links open in a new tab with `noopener noreferrer`.
 
-The implementation handles invalid input, loading, empty results, an unknown account, rate limits, HTTP errors, network failure, and a ten-second timeout. A new lookup cancels the previous request and prevents an older response from replacing newer results. Repository text is inserted using text nodes. The application uses no access token and requests no private repository data.
+The request uses an `AbortController` with a ten-second timeout; a new submission cancels an earlier request. The interface handles invalid usernames, missing accounts (404), rate limits (403 or 429), other HTTP errors, empty repository lists, unexpected responses, network failures, and timeouts with status messages.
 
-## State and Privacy
+### Visitor preferences and timer
 
-The theme, visitor name, and simulated sign-in state are stored in `localStorage`. Storage access is wrapped in error handling so blocked storage does not stop the page from working. Settings belong to the current browser and are not shared between devices.
+A small storage wrapper catches browser storage errors so the site remains usable when `localStorage` is blocked. The theme, visitor name, and demonstration sign-in state use these keys:
 
-Simulated sign-in changes only the interface state; it is not real authentication. The visit timer measures time since the page loaded and restarts on reload. Updates pause while the tab is hidden, and the elapsed time is recalculated when the tab becomes visible.
+| Key | Stored value |
+|---|---|
+| `portfolio-theme` | `light` or `dark` |
+| `portfolio-visitor-name` | Visitor-entered name |
+| `portfolio-demo-signed-in` | `true` or `false` |
 
-## Contact Validation
+The sign-in control only changes a local demonstration state; it does not authenticate a person or contact a server. The visit timer starts when the page loads, updates once per second while the page is visible. Display updates pause while the document is hidden; elapsed time is recalculated from the original start time when the page becomes visible again. It is not saved between page loads.
 
-The form requires a trimmed name of at least two characters, a valid email address, and a message of at least ten characters. Invalid fields receive feedback and focus. Valid details produce a confirmation and clear the form. This demonstration does not send an email or store the message on a server.
+### Contact form
 
-## Accessibility and Performance
+The contact form validates a trimmed name of at least two characters, a valid email address, and a trimmed message of at least ten characters. Invalid fields receive `aria-invalid`, a useful message is displayed, and focus moves to the field that needs attention. On valid input, the page confirms that the details passed validation and clears the form. It does not send an email or store contact details on a server.
 
-Controls have labels and visible keyboard focus. Status messages use live regions. Project filter buttons expose their pressed state, and the navigation toggle exposes its expanded state. Selecting a mobile navigation link closes the menu. Escape also closes it and returns focus to the toggle. A skip link supports keyboard navigation.
+### Reveal effects
 
-Responsive layouts adapt the page for narrow screens. Reduced-motion preferences are respected. The profile image has explicit dimensions to reserve space. Google Fonts has fallback fonts. The application uses plain HTML, CSS, and JavaScript, without a front-end framework. Avoiding repeated card parsing and cancelling outdated requests reduce unnecessary work.
+`initReveal()` uses `IntersectionObserver` to reveal marked elements as they enter the viewport. If the browser does not support the observer, or the visitor prefers reduced motion, the content is shown without the reveal effect.
 
-## Verification Performed
+## 5. Styling and Responsive Layout
 
-I tested the final website in my browser. I checked:
+The stylesheet defines color variables for the light theme and overrides them when the document has `data-theme="dark"`. Layouts use CSS Grid and Flexbox. At widths up to 760 pixels, the navigation changes to a toggleable menu, multi-column sections stack into one column, repository cards become a single column, and project controls adapt to the available width. The stylesheet includes visible keyboard focus states and a `prefers-reduced-motion` media query.
 
-- Local files, the profile image, and navigation links.
-- Project filtering, searching, date sorting, the empty state, and reset.
-- Theme, visitor name, and simulated sign-in state after refreshing the page.
-- Opening and closing the mobile menu.
-- GitHub repository loading and error feedback.
-- Opening a displayed repository and confirming the correct GitHub page.
-- Contact validation with invalid and valid details.
-- The visit timer and the layout on different screen sizes.
+The page uses Google Fonts when available and has fallback font families for when the external font stylesheet cannot load.
 
-The tested features worked as expected. I confirmed that the Assignment 4 deployment opened at the live link above. These checks describe my own browser testing. No Lighthouse score or cross-browser result is stated here.
+## 6. Privacy and External Services
 
-## Current Limitations and Future Work
+- The only external data request in the described interactions is to GitHub's public API, using the username entered by the visitor.
+- No GitHub token or private repository data is used.
+- Theme, visitor name, and demonstration sign-in state remain in the current browser's local storage when available.
+- Contact details are validated in the browser and are not submitted to a server.
+- GitHub may rate-limit unauthenticated requests; the page displays a message and the visitor can retry later.
 
-The contact form and sign-in remain demonstrations. Future work could include message delivery, real authentication, richer project case studies, and consistent repository date formatting across browser locales. Testing in additional browsers and on physical devices can extend the current checks.
+## 7. Running the Project Locally
+
+1. Clone or download the repository and extract it.
+2. Open the project folder in Visual Studio Code.
+3. Open `index.html` with the Live Server extension, or open the file directly in a browser.
+4. Keep the folder structure intact so the CSS, JavaScript, and image paths resolve.
+
+Internet access is needed for Google Fonts and live GitHub repository data. The other portfolio interactions run in the browser.
+
+## 8. Verification Notes
+
+I tested the website in my browser. I checked project filtering, search, sorting, the empty state and reset; mobile navigation; contact validation; the timer; responsive layouts; and saved theme, name, and demonstration sign-in state after refresh. I also tested GitHub repository loading and error messages and opened a repository link to confirm the correct page. The tested features worked as expected. I confirmed that the Assignment 4 deployment opened at the published link. These statements describe my own browser checks; no unrecorded benchmark score or additional-browser result is claimed.
+
+For a final review, check the following in the deployed site:
+
+- Try each project filter with and without a search term, change sort order, and use reset.
+- Load a valid GitHub username, then try an invalid or unknown username and a network failure if available.
+- Use the theme, visitor name, and demonstration sign-in controls, then refresh the page.
+- Submit invalid and valid contact form values and confirm the form explains that it does not send email.
+- Check navigation and layout at a narrow viewport and verify content remains visible with reduced motion enabled.
